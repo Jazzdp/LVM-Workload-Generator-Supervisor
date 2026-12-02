@@ -1,4 +1,4 @@
-i#define _POSIX_C_SOURCE 200809L
+#define _POSIX_C_SOURCE 200809L
 
 #include "simulator.h"
 
@@ -189,6 +189,10 @@ static void *worker_main(void *argument)
             if (result == 0) {
                 worker_record(simulator, STAT_CREATION_SUCCESS, 0);
                 worker_record(simulator, STAT_BYTES_WRITTEN, size);
+                (void)pthread_mutex_lock(&simulator->mutex);
+                simulator->stats.e_prog1 += E_FIXED + E_BYTE * (double)size;
+                simulator->stats.ops += 5;
+                (void)pthread_mutex_unlock(&simulator->mutex);
                 log_message(simulator, "CREATE", "Created %s (%llu bytes)",
                             name, (unsigned long long)size);
             } else {
@@ -210,6 +214,10 @@ static void *worker_main(void *argument)
             if (result == 0) {
                 worker_record(simulator, STAT_DELETION_SUCCESS, 0);
                 worker_record(simulator, STAT_BYTES_DELETED, size);
+                (void)pthread_mutex_lock(&simulator->mutex);
+                simulator->stats.e_prog1 += E_FIXED;
+                simulator->stats.ops += 5;
+                (void)pthread_mutex_unlock(&simulator->mutex);
                 log_message(simulator, "DELETE", "Deleted %s", name);
             } else if (result == 1) {
                 worker_record(simulator, STAT_DELETION_FAILURE, 0);
@@ -295,7 +303,10 @@ static void print_summary(simulator_t *simulator)
            "  Failed deletions:       %llu\n"
            "  Bytes successfully written: %llu\n"
            "  Bytes associated with deletions: %llu\n"
-           "  Registered files remaining: %zu\n",
+           "  Registered files remaining: %zu\n"
+           "  ---- Energy and Complexity (Program 1) ----\n"
+           "  E_prog1 (energy):        %.4f\n"
+           "  OPS (operations):        %lu\n",
            (unsigned long long)stats.creation_attempts,
            (unsigned long long)stats.creations_succeeded,
            (unsigned long long)stats.creations_failed,
@@ -304,7 +315,9 @@ static void print_summary(simulator_t *simulator)
            (unsigned long long)stats.deletions_failed,
            (unsigned long long)stats.bytes_written,
            (unsigned long long)stats.bytes_deleted,
-           file_manager_registered_count(&simulator->files));
+           file_manager_registered_count(&simulator->files),
+           stats.e_prog1,
+           stats.ops);
 }
 
 int simulator_run(const simulator_config_t *config, uint64_t seed)

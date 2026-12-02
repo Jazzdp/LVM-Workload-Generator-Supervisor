@@ -1,0 +1,6 @@
+prog1/simulator
+prog1/src/*.o
+report/sawtooth.png
+report/plot_data.dat
+logs/*
+!logs/.gitkeep

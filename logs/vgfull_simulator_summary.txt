@@ -1,0 +1,10 @@
+VG_FULL run simulator summary (2026-12-03 ~01:49, duration 240s, seed 42)
+Creation attempts:       1106
+Successful creations:   929
+Failed creations:       177
+Deletion attempts:       247
+Successful deletions:   247
+Failed deletions:       0
+Bytes successfully written: 2738630944
+Bytes associated with deletions: 738422556
+Registered files remaining: 682
